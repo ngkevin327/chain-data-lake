@@ -13,7 +13,7 @@ lazy val commonSettings = Seq(
 )
 
 lazy val root = (project in file("."))
-  .aggregate(core, ingestion, processing)
+  .aggregate(core, ingestion, sparkJobs)
   .settings(
     commonSettings,
     name := "blockchain-data-platform",
@@ -36,9 +36,20 @@ lazy val ingestion = (project in file("modules/ingestion"))
     name := "ingestion"
   )
 
-lazy val processing = (project in file("modules/processing"))
+lazy val sparkJobs = (project in file("modules/spark"))
   .dependsOn(core)
   .settings(
     commonSettings,
-    name := "processing"
+    name := "spark-jobs",
+    libraryDependencies ++= Seq(
+      "org.apache.spark" %% "spark-sql" % "3.1.2" % Provided
+    )
   )
+
+lazy val assembly = taskKey[Unit]("Assembles distributable job artifacts")
+
+root.settings(
+  assembly := {
+    streams.value.log.info("Assembly placeholder for ingestion and spark jobs")
+  )
+)

@@ -6,7 +6,7 @@ This repository hosts a data pipeline used to ingest blockchain activity, store 
 
 - `modules/core`: shared models, configuration, cloud helpers, and manifest loading
 - `modules/ingestion`: Kafka consumers, event parsing, raw S3 sinks, and operational summaries
-- `modules/processing`: Spark jobs for bronze, silver, and gold datasets
+- `modules/spark`: Spark jobs for bronze, silver, and gold datasets
 
 ## Architecture direction
 
@@ -27,4 +27,4 @@ The initial architecture is centered on a mixed streaming and batch design:
 
 ## Repository status
 
-The codebase is in the bootstrap phase. Core build structure exists, while ingestion, processing, and metadata modules will be implemented incrementally.
+The codebase is in the bootstrap phase. Core build structure exists, while ingestion, Spark processing, and metadata modules will be implemented incrementally.

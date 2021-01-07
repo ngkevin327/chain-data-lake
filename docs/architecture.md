@@ -12,7 +12,7 @@ The platform is intended to serve two groups at once:
 1. source collectors emit raw block, transaction, and event payloads to Kafka
 2. ingestion jobs validate and wrap those payloads in a canonical envelope
 3. validated payloads are persisted to S3 in time-based partitions
-4. Spark processing jobs compact raw records into bronze tables
+4. Spark jobs compact raw records into bronze tables
 5. curated normalization jobs produce silver and gold datasets
 6. Glue catalog metadata is refreshed so Athena can query the latest partitions
 
