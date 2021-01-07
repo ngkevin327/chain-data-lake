@@ -23,7 +23,10 @@ lazy val root = (project in file("."))
 lazy val core = (project in file("modules/core"))
   .settings(
     commonSettings,
-    name := "core"
+    name := "core",
+    libraryDependencies ++= Seq(
+      "com.typesafe" % "config" % "1.4.1"
+    )
   )
 
 lazy val ingestion = (project in file("modules/ingestion"))
