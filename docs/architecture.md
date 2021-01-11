@@ -29,3 +29,9 @@ The platform is intended to serve two groups at once:
 - schema evolution must be explicit and backwards aware
 - orchestration must support replay and backfill without ad hoc scripts
 - query patterns should favor partition pruning in Athena
+
+## Local development assumptions
+
+- local runs use an explicit aws profile instead of implicit instance credentials
+- S3-compatible local tooling can use path-style addressing when needed
+- Glue integration should remain configurable so metadata tests can point at a sandbox catalog
