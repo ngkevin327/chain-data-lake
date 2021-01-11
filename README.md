@@ -28,3 +28,8 @@ The initial architecture is centered on a mixed streaming and batch design:
 ## Repository status
 
 The codebase is in the bootstrap phase. Core build structure exists, while ingestion, Spark processing, and metadata modules will be implemented incrementally.
+
+## Early job entrypoints
+
+- `BronzeJob`: intended to compact raw landed payloads into bronze datasets
+- `SilverJob`: intended to normalize bronze outputs into curated tables
