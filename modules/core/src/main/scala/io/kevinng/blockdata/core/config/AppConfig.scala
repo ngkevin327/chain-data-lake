@@ -61,4 +61,7 @@ object AppConfig {
         checkpointPrefix = config.getString("storage.checkpoint-prefix")
       )
     )
+
+  def isLocal(config: AppConfig): Boolean =
+    config.environment == RuntimeEnvironment.Local
 }
