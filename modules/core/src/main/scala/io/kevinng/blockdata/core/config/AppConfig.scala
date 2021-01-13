@@ -1,6 +1,7 @@
 package io.kevinng.blockdata.core.config
 
 import com.typesafe.config.{Config, ConfigFactory}
+import scala.collection.JavaConverters._
 
 final case class AwsConfig(
   region: String,
@@ -34,7 +35,13 @@ final case class AppConfig(
 )
 
 object AppConfig {
-  def load(): AppConfig = fromConfig(ConfigFactory.load().getConfig("platform"))
+  def load(): AppConfig = {
+    val baseConfig = ConfigFactory.load()
+    val env = sys.env.getOrElse("PLATFORM_ENV", "local")
+    val overrideConfig = ConfigFactory.parseMap(Map("platform.environment" -> env).asJava)
+    val merged = overrideConfig.withFallback(baseConfig).resolve()
+    fromConfig(merged.getConfig("platform"))
+  }
 
   def fromConfig(config: Config): AppConfig =
     AppConfig(
