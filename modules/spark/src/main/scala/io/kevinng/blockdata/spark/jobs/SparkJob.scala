@@ -2,6 +2,7 @@ package io.kevinng.blockdata.spark.jobs
 
 import org.apache.spark.sql.SparkSession
 import io.kevinng.blockdata.core.logging.{JobLogger, RunContext}
+import com.typesafe.config.ConfigFactory
 
 trait SparkJob {
   def jobName: String
@@ -18,7 +19,14 @@ trait SparkJob {
     )
 
   protected def withSparkSession[T](body: SparkSession => T): T = {
-    val spark = SparkSession.builder().appName(jobName).getOrCreate()
+    val config = ConfigFactory.load().getConfig("platform.spark")
+    val spark = SparkSession
+      .builder()
+      .appName(jobName)
+      .master(config.getString("local-master"))
+      .config("spark.sql.shuffle.partitions", config.getInt("shuffle-partitions"))
+      .config("spark.default.parallelism", config.getInt("default-parallelism"))
+      .getOrCreate()
     try body(spark)
     finally {
       JobLogger.info(
