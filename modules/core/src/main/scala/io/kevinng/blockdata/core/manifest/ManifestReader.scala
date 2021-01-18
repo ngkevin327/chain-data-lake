@@ -1,0 +1,29 @@
+package io.kevinng.blockdata.core.manifest
+
+import com.typesafe.config.ConfigFactory
+import scala.io.Source
+
+object ManifestReader {
+  def load(datasetName: String): DatasetManifest = {
+    val path = s"datasets/$datasetName.conf"
+    val resource = Option(getClass.getClassLoader.getResource(path))
+      .getOrElse(throw new IllegalArgumentException(s"Unknown dataset manifest: $datasetName"))
+
+    val source = Source.fromURL(resource)
+    try parse(source.mkString)
+    finally source.close()
+  }
+
+  def parse(raw: String): DatasetManifest = {
+    val config = ConfigFactory.parseString(raw).getConfig("dataset")
+    DatasetManifest(
+      name = config.getString("name"),
+      description = config.getString("description"),
+      layer = config.getString("layer"),
+      version = config.getInt("version"),
+      chains = config.getStringList("chains").toArray.toList.map(_.toString),
+      partitions = config.getStringList("partitions").toArray.toList.map(_.toString),
+      owner = config.getString("owner")
+    )
+  }
+}
