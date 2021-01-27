@@ -11,6 +11,7 @@ object BronzeJob extends SparkJob {
   def main(args: Array[String]): Unit = {
     val parsed = JobArgs.parse(args)
     withSparkSession { spark =>
+      JobLogger.info(runContext(parsed), "starting bronze job")
       run(spark, parsed)
     }
   }

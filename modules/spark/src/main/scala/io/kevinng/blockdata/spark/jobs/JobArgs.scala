@@ -9,6 +9,7 @@ final case class JobArgs(
 
 object JobArgs {
   def parse(args: Array[String]): JobArgs = {
+    require(args.length % 2 == 0, "Expected key/value pairs for job arguments")
     val pairs = args.toList
       .sliding(2, 2)
       .collect {
@@ -16,11 +17,21 @@ object JobArgs {
       }
       .toMap
 
-    JobArgs(
+    val parsed = JobArgs(
       chain = pairs.getOrElse("chain", "ethereum"),
       dataset = pairs.getOrElse("dataset", "transactions"),
       startDate = pairs.get("start-date"),
       endDate = pairs.get("end-date")
     )
+
+    validate(parsed)
+    parsed
+  }
+
+  private def validate(args: JobArgs): Unit = {
+    require(args.chain.nonEmpty, "Missing required argument --chain")
+    require(args.dataset.nonEmpty, "Missing required argument --dataset")
+    require(args.startDate.forall(_.nonEmpty), "Empty start-date is not allowed")
+    require(args.endDate.forall(_.nonEmpty), "Empty end-date is not allowed")
   }
 }

@@ -11,6 +11,7 @@ object SilverJob extends SparkJob {
   def main(args: Array[String]): Unit = {
     val parsed = JobArgs.parse(args)
     withSparkSession { spark =>
+      JobLogger.info(runContext(parsed), "starting silver job")
       run(spark, parsed)
     }
   }
