@@ -1,4 +1,4 @@
-ThisBuild / organization := "io.kevinng.blockdata"
+ThisBuild / organization := "io.kevinng.dataplatform"
 ThisBuild / scalaVersion := "2.12.13"
 ThisBuild / version := "0.1.0-SNAPSHOT"
 

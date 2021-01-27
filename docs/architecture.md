@@ -2,7 +2,7 @@
 
 ## Goals
 
-The platform is intended to serve two groups at once:
+The data platform pipeline is intended to serve two groups at once:
 
 - pipeline engineers who need reliable ingestion and replay tooling
 - downstream scientists and analysts who need consistent Athena-readable tables

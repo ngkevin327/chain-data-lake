@@ -1,4 +1,4 @@
-# Blockchain Data Platform
+# Data Platform Blockchain Pipeline
 
 This repository hosts a data pipeline used to ingest blockchain activity, store raw history, and build curated analytical datasets for internal analytics and ML workflows.
 

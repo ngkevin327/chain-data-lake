@@ -16,4 +16,4 @@
 
 - ingestion code should favor explicit config over implicit machine state
 - Spark defaults are intentionally small for local execution
-- dataset manifests under `modules/core/src/main/resources/datasets` are the source of truth for dataset metadata
+- dataset manifests under `modules/core/src/main/resources/datasets` are the source of truth for dataset metadata used by the data platform pipeline
