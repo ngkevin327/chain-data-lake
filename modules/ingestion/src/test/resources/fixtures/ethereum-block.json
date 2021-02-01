@@ -1,0 +1,9 @@
+{
+  "chain": "ethereum",
+  "dataset": "blocks",
+  "number": 11700001,
+  "hash": "0xblockhash01",
+  "parentHash": "0xparenthash01",
+  "timestamp": "2021-02-01T14:32:10Z",
+  "transactions": 182
+}

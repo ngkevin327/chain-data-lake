@@ -1,0 +1,8 @@
+{
+  "chain": "ethereum",
+  "dataset": "transactions",
+  "hash": "",
+  "blockNumber": "not-a-number",
+  "from": null,
+  "timestamp": ""
+}
