@@ -1,7 +1,8 @@
 package io.kevinng.blockdata.spark.jobs
 
 import org.apache.spark.sql.SparkSession
-import io.kevinng.blockdata.core.logging.{JobLogger, RunContext}
+import io.kevinng.blockdata.core.config.AppConfig
+import io.kevinng.blockdata.core.logging.{JobLogger, RunContext, StartupReporter}
 import com.typesafe.config.ConfigFactory
 
 trait SparkJob {
@@ -20,6 +21,7 @@ trait SparkJob {
 
   protected def withSparkSession[T](body: SparkSession => T): T = {
     val config = ConfigFactory.load().getConfig("platform.spark")
+    StartupReporter.emit(AppConfig.load(), jobName)
     val spark = SparkSession
       .builder()
       .appName(jobName)
