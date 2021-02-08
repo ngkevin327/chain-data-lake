@@ -8,5 +8,10 @@ object EthereumBlockParserSpec {
     assert(envelope.dataset == "blocks")
     assert(envelope.eventId.contains("11700001"))
     assert(envelope.eventTimestamp == "2021-02-01T14:32:10Z")
+
+    val withoutTimestamp =
+      """{"chain":"ethereum","dataset":"blocks","number":11700002,"hash":"0xblockhash02"}"""
+    val fallback = EthereumBlockParser.parse(withoutTimestamp, "2021-02-08T18:01:00Z")
+    assert(fallback.eventTimestamp == "2021-02-08T18:01:00Z")
   }
 }
