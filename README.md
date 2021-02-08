@@ -33,3 +33,7 @@ The codebase is in the bootstrap phase. Core build structure exists, while inges
 
 - `BronzeJob`: intended to compact raw landed payloads into bronze datasets
 - `SilverJob`: intended to normalize bronze outputs into curated tables
+
+## Ingestion status
+
+The repository now includes a canonical raw event envelope and the first ethereum block parser.
