@@ -6,7 +6,9 @@ final case class KafkaClientSettings(
   bootstrapServers: String,
   groupId: String,
   clientId: String,
-  pollTimeoutMs: Int
+  pollTimeoutMs: Int,
+  lingerMs: Int,
+  compressionType: String
 )
 
 object KafkaClientSettings {
@@ -15,6 +17,8 @@ object KafkaClientSettings {
       bootstrapServers = config.bootstrapServers,
       groupId = config.groupId,
       clientId = config.clientId,
-      pollTimeoutMs = config.pollTimeoutMs
+      pollTimeoutMs = config.pollTimeoutMs,
+      lingerMs = 50,
+      compressionType = "snappy"
     )
 }
