@@ -3,6 +3,7 @@ package io.kevinng.blockdata.ingestion.consumer
 import io.kevinng.blockdata.core.config.AppConfig
 import io.kevinng.blockdata.core.logging.{JobLogger, RunContext, StartupReporter}
 import io.kevinng.blockdata.ingestion.kafka.{ConsumerRecordAdapter, IngestionTopics}
+import io.kevinng.blockdata.ingestion.metrics.{IngestionMetrics, IngestionMetricsEmitter}
 import io.kevinng.blockdata.ingestion.parser.EthereumBlockParser
 
 object RawLandingApp {
@@ -20,6 +21,11 @@ object RawLandingApp {
     )
 
     val batch = RawEventConsumer(EthereumBlockParser).consume(records)
-    JobLogger.info(RunContext("raw-landing", "ethereum", "blocks", None, None), s"consumed=${batch.records.size}")
+    val context = RunContext("raw-landing", "ethereum", "blocks", None, None)
+    JobLogger.info(context, s"consumed=${batch.records.size}")
+    IngestionMetricsEmitter.emit(
+      IngestionMetrics(batch.topic, batch.records.size, consumerLag = 0L),
+      context
+    )
   }
 }
