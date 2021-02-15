@@ -9,4 +9,7 @@ object DatasetPathBuilder {
 
   def silverDatasetRoot(locator: S3PathLocator, chain: String, dataset: String): String =
     s"${locator.silverRoot}/chain=$chain/dataset=$dataset"
+
+  def checkpointDatasetRoot(locator: S3PathLocator, chain: String, dataset: String): String =
+    s"${locator.checkpointRoot}/chain=$chain/dataset=$dataset"
 }

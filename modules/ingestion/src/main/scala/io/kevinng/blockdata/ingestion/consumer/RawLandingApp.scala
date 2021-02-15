@@ -5,6 +5,7 @@ import io.kevinng.blockdata.core.logging.{JobLogger, RunContext, StartupReporter
 import io.kevinng.blockdata.ingestion.kafka.{ConsumerRecordAdapter, IngestionTopics}
 import io.kevinng.blockdata.ingestion.metrics.{IngestionMetrics, IngestionMetricsEmitter}
 import io.kevinng.blockdata.ingestion.parser.EthereumBlockParser
+import io.kevinng.blockdata.ingestion.sink.RawS3SinkWriter
 
 object RawLandingApp {
   def main(args: Array[String]): Unit = {
@@ -27,5 +28,7 @@ object RawLandingApp {
       IngestionMetrics(batch.topic, batch.records.size, consumerLag = 0L),
       context
     )
+    val sinkResult = RawS3SinkWriter.write(config, batch, "ethereum", "blocks", "2021-02-15T16:40:00Z")
+    JobLogger.info(context, s"rawPath=${sinkResult.path} bytes=${sinkResult.bytesWritten}")
   }
 }
