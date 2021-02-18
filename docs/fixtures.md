@@ -8,4 +8,4 @@ They are meant to support:
 - malformed payload handling
 - smoke tests for raw landing flows
 
-The initial fixtures cover ethereum blocks and transactions.
+The initial fixtures cover ethereum blocks and transactions, including malformed block payloads.
