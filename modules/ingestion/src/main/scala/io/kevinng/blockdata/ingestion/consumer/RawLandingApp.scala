@@ -4,7 +4,7 @@ import io.kevinng.blockdata.core.config.AppConfig
 import io.kevinng.blockdata.core.logging.{JobLogger, RunContext, StartupReporter}
 import io.kevinng.blockdata.ingestion.kafka.{ConsumerRecordAdapter, IngestionTopics}
 import io.kevinng.blockdata.ingestion.metrics.{IngestionMetrics, IngestionMetricsEmitter}
-import io.kevinng.blockdata.ingestion.parser.EthereumBlockParser
+import io.kevinng.blockdata.ingestion.parser.{EthereumBlockParser, EthereumTransactionParser}
 import io.kevinng.blockdata.ingestion.sink.RawS3SinkWriter
 
 object RawLandingApp {
@@ -12,16 +12,25 @@ object RawLandingApp {
     val config = AppConfig.load()
     StartupReporter.emit(config, "raw-landing")
 
-    val records = List(
+    val blockRecords = List(
       ConsumerRecordAdapter(
-        topic = IngestionTopics.ethereum.blockTopic,
+        topic = IngestionTopics.ethereumBlockTopic,
         key = "ethereum:block:11700001",
         value = """{"chain":"ethereum","dataset":"blocks","number":11700001,"hash":"0xblockhash01","timestamp":"2021-02-01T14:32:10Z"}""",
         timestamp = "2021-02-10T13:20:00Z"
       )
     )
+    val transactionRecords = List(
+      ConsumerRecordAdapter(
+        topic = IngestionTopics.ethereumTransactionTopic,
+        key = "ethereum:tx:0xtxhash01",
+        value = """{"chain":"ethereum","dataset":"transactions","hash":"0xtxhash01","blockNumber":11700001,"timestamp":"2021-02-01T14:32:11Z"}""",
+        timestamp = "2021-02-24T16:40:00Z"
+      )
+    )
 
-    val batch = RawEventConsumer(EthereumBlockParser).consume(records)
+    val batch = RawEventConsumer(EthereumBlockParser).consume(blockRecords)
+    val txBatch = RawEventConsumer(EthereumTransactionParser).consume(transactionRecords)
     val context = RunContext("raw-landing", "ethereum", "blocks", None, None)
     JobLogger.info(context, s"consumed=${batch.records.size}")
     IngestionMetricsEmitter.emit(
@@ -30,5 +39,10 @@ object RawLandingApp {
     )
     val sinkResult = RawS3SinkWriter.write(config, batch, "ethereum", "blocks", "2021-02-15T16:40:00Z")
     JobLogger.info(context, s"rawPath=${sinkResult.path} bytes=${sinkResult.bytesWritten}")
+    val txContext = RunContext("raw-landing", "ethereum", "transactions", None, None)
+    IngestionMetricsEmitter.emit(
+      IngestionMetrics(txBatch.topic, txBatch.records.size, consumerLag = 0L),
+      txContext
+    )
   }
 }

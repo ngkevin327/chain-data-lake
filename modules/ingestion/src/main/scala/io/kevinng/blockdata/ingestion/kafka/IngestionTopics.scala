@@ -11,4 +11,7 @@ object IngestionTopics {
       blockTopic = TopicNameBuilder.raw("ethereum", "blocks"),
       transactionTopic = TopicNameBuilder.raw("ethereum", "transactions")
     )
+
+  val ethereumBlockTopic: String = ethereum.blockTopic
+  val ethereumTransactionTopic: String = ethereum.transactionTopic
 }
