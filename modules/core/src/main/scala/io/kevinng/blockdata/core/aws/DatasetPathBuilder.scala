@@ -12,4 +12,10 @@ object DatasetPathBuilder {
 
   def checkpointDatasetRoot(locator: S3PathLocator, chain: String, dataset: String): String =
     s"${locator.checkpointRoot}/chain=$chain/dataset=$dataset"
+
+  def replayDatasetRoot(locator: S3PathLocator, chain: String, dataset: String): String =
+    s"${locator.replayRoot}/chain=$chain/dataset=$dataset"
+
+  def deadLetterDatasetRoot(locator: S3PathLocator, chain: String, dataset: String): String =
+    s"${locator.deadLetterRoot}/chain=$chain/dataset=$dataset"
 }

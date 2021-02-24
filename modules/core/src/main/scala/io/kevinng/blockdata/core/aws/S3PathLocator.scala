@@ -14,4 +14,8 @@ final case class S3PathLocator(storage: StorageConfig, settings: AwsSettings) {
   def goldRoot: String = s"$curatedRoot/${storage.goldPrefix}"
 
   def checkpointRoot: String = s"s3://${settings.rawBucket}/${storage.checkpointPrefix}"
+
+  def replayRoot: String = s"s3://${settings.rawBucket}/${storage.replayPrefix}"
+
+  def deadLetterRoot: String = s"s3://${settings.rawBucket}/${storage.deadLetterPrefix}"
 }
