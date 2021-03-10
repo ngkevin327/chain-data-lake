@@ -21,9 +21,16 @@ object BronzeCompactionJob extends SparkJob {
     val locator = S3PathLocator(config.storage, AwsSettings.fromConfig(config))
     val inputPath = DatasetPathBuilder.rawDatasetRoot(locator, args.chain, manifest.name)
     val outputPath = DatasetPathBuilder.bronzeDatasetRoot(locator, args.chain, manifest.name)
-    val plan = BronzeCompactionPlan(inputPath, outputPath, List("chain", "ds"))
+    val plan = BronzeCompactionPlan(
+      inputPath = inputPath,
+      outputPath = outputPath,
+      partitions = List("chain", "ingestion_ds"),
+      ingestionDatePartition = args.startDate.getOrElse("1970-01-01"),
+      chainPartition = args.chain
+    )
     val frame = buildBronzeFrame(spark, plan)
     JobLogger.info(runContext(args), s"bronzePlan input=${plan.inputPath} output=${plan.outputPath}")
+    JobLogger.info(runContext(args), s"bronzePartitions chain=${plan.chainPartition} ds=${plan.ingestionDatePartition}")
     JobLogger.info(runContext(args), s"bronzeCount=${frame.count()}")
   }
 
