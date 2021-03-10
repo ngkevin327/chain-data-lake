@@ -1,0 +1,32 @@
+package io.kevinng.blockdata.spark.bronze
+
+import io.kevinng.blockdata.core.aws.{AwsSettings, DatasetPathBuilder, S3PathLocator}
+import io.kevinng.blockdata.core.config.AppConfig
+import io.kevinng.blockdata.core.logging.JobLogger
+import io.kevinng.blockdata.core.manifest.ManifestReader
+import io.kevinng.blockdata.spark.jobs.{JobArgs, SparkJob}
+import org.apache.spark.sql.{DataFrame, SparkSession}
+
+object BronzeCompactionJob extends SparkJob {
+  override val jobName: String = "bronze-compaction-job"
+
+  def main(args: Array[String]): Unit = {
+    val parsed = JobArgs.parse(args)
+    withSparkSession(spark => run(spark, parsed))
+  }
+
+  override def run(spark: SparkSession, args: JobArgs): Unit = {
+    val config = AppConfig.load()
+    val manifest = ManifestReader.load(args.dataset)
+    val locator = S3PathLocator(config.storage, AwsSettings.fromConfig(config))
+    val inputPath = DatasetPathBuilder.rawDatasetRoot(locator, args.chain, manifest.name)
+    val outputPath = DatasetPathBuilder.bronzeDatasetRoot(locator, args.chain, manifest.name)
+    val plan = BronzeCompactionPlan(inputPath, outputPath, List("chain", "ds"))
+    val frame = buildBronzeFrame(spark, plan)
+    JobLogger.info(runContext(args), s"bronzePlan input=${plan.inputPath} output=${plan.outputPath}")
+    JobLogger.info(runContext(args), s"bronzeCount=${frame.count()}")
+  }
+
+  def buildBronzeFrame(spark: SparkSession, plan: BronzeCompactionPlan): DataFrame =
+    spark.range(0, 1).toDF("record_count")
+}
