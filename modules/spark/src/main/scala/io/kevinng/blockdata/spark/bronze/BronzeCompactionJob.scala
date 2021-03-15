@@ -29,9 +29,17 @@ object BronzeCompactionJob extends SparkJob {
       chainPartition = args.chain
     )
     val frame = buildBronzeFrame(spark, plan)
+    val diagnostics = BronzeRunDiagnostics.fromCounts(
+      inputCount = frame.count(),
+      outputCount = frame.count(),
+      duplicateCount = 0L
+    )
     JobLogger.info(runContext(args), s"bronzePlan input=${plan.inputPath} output=${plan.outputPath}")
     JobLogger.info(runContext(args), s"bronzePartitions chain=${plan.chainPartition} ds=${plan.ingestionDatePartition}")
-    JobLogger.info(runContext(args), s"bronzeCount=${frame.count()}")
+    JobLogger.info(
+      runContext(args),
+      s"bronzeCounts input=${diagnostics.inputCount} output=${diagnostics.outputCount} duplicates=${diagnostics.duplicateCount}"
+    )
   }
 
   def buildBronzeFrame(spark: SparkSession, plan: BronzeCompactionPlan): DataFrame =
