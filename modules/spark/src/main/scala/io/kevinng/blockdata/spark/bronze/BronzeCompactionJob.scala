@@ -5,6 +5,7 @@ import io.kevinng.blockdata.core.config.AppConfig
 import io.kevinng.blockdata.core.logging.JobLogger
 import io.kevinng.blockdata.core.manifest.ManifestReader
 import io.kevinng.blockdata.spark.jobs.{JobArgs, SparkJob}
+import io.kevinng.blockdata.spark.transform.BronzeTransformSupport
 import org.apache.spark.sql.{DataFrame, SparkSession}
 
 object BronzeCompactionJob extends SparkJob {
@@ -36,6 +37,7 @@ object BronzeCompactionJob extends SparkJob {
     )
     JobLogger.info(runContext(args), s"bronzePlan input=${plan.inputPath} output=${plan.outputPath}")
     JobLogger.info(runContext(args), s"bronzePartitions chain=${plan.chainPartition} ds=${plan.ingestionDatePartition}")
+    JobLogger.info(runContext(args), s"bronzeColumns=${BronzeTransformSupport.canonicalColumns.mkString(",")}")
     JobLogger.info(
       runContext(args),
       s"bronzeCounts input=${diagnostics.inputCount} output=${diagnostics.outputCount} duplicates=${diagnostics.duplicateCount}"
