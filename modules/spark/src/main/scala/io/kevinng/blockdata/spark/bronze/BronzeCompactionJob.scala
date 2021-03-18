@@ -43,5 +43,9 @@ object BronzeCompactionJob extends SparkJob {
   }
 
   def buildBronzeFrame(spark: SparkSession, plan: BronzeCompactionPlan): DataFrame =
-    spark.range(0, 1).toDF("record_count")
+    BronzeDeduplicator.deduplicateTransactions(
+      spark.range(0, 1).toDF("record_count"),
+      watermarkColumn = "event_timestamp",
+      businessKey = "record_count"
+    )
 }
