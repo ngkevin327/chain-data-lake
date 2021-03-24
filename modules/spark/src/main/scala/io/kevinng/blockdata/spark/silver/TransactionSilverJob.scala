@@ -30,6 +30,7 @@ object TransactionSilverJob extends SparkJob {
 
   def buildSilverFrame(spark: SparkSession, inputPath: String): DataFrame =
     {
+      SilverAssertions.requireBusinessKeys("placeholder-tx", "ethereum")
       CanonicalAddressFormatter.normalize("0xABC")
       spark.range(0, 1).toDF("record_count")
     }
