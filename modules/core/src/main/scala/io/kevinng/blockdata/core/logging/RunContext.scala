@@ -5,7 +5,8 @@ final case class RunContext(
   chain: String,
   dataset: String,
   startDate: Option[String],
-  endDate: Option[String]
+  endDate: Option[String],
+  partitionFilter: Option[String] = None
 )
 
 object RunContext {

@@ -16,7 +16,8 @@ trait SparkJob {
       chain = args.chain,
       dataset = args.dataset,
       startDate = args.startDate,
-      endDate = args.endDate
+      endDate = args.endDate,
+      partitionFilter = args.partitionFilter
     )
 
   protected def withSparkSession[T](body: SparkSession => T): T = {
