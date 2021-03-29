@@ -32,6 +32,7 @@ object TransactionSilverJob extends SparkJob {
     {
       SilverAssertions.requireBusinessKeys("placeholder-tx", "ethereum")
       CanonicalAddressFormatter.normalize("0xABC")
+      BlockMetadataLookup.forBlock(11700001L)
       spark.range(0, 1).toDF("record_count")
     }
 }
