@@ -37,3 +37,7 @@ The codebase is in the bootstrap phase. Core build structure exists, while inges
 ## Ingestion status
 
 The repository now includes a canonical raw event envelope and the first ethereum block parser.
+
+## Query validation
+
+Sample Athena-oriented query fixtures live under `docs/sample-queries`.
