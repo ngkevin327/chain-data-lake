@@ -2,7 +2,7 @@ package io.kevinng.blockdata.spark.bronze
 
 import io.kevinng.blockdata.core.aws.{AwsSettings, DatasetPathBuilder, S3PathLocator}
 import io.kevinng.blockdata.core.config.AppConfig
-import io.kevinng.blockdata.core.glue.{GlueRegistrar, GlueTableDefinition}
+import io.kevinng.blockdata.core.glue.{GlueRegistrar, GlueTableDefinition, GlueWritePlan}
 import io.kevinng.blockdata.core.logging.JobLogger
 import io.kevinng.blockdata.core.manifest.ManifestReader
 import io.kevinng.blockdata.spark.jobs.{JobArgs, SparkJob}
@@ -40,14 +40,17 @@ object BronzeCompactionJob extends SparkJob {
     JobLogger.info(runContext(args), s"bronzePartitions chain=${plan.chainPartition} ds=${plan.ingestionDatePartition}")
     JobLogger.info(runContext(args), s"bronzeColumns=${BronzeTransformSupport.canonicalColumns.mkString(",")}")
     val glueReference = GlueRegistrar.register(
-      GlueTableDefinition(
-        database = config.aws.glueDatabase,
-        tableName = s"bronze_${manifest.name}",
-        location = outputPath,
-        partitionKeys = plan.partitions
+      GlueWritePlan(
+        definition = GlueTableDefinition(
+          database = config.aws.glueDatabase,
+          tableName = s"bronze_${manifest.name}",
+          location = outputPath,
+          partitionKeys = plan.partitions
+        ),
+        enabled = true
       )
     )
-    JobLogger.info(runContext(args), s"glueReference=$glueReference")
+    JobLogger.info(runContext(args), s"glueReference=${glueReference.getOrElse("skipped")}")
     JobLogger.info(
       runContext(args),
       s"bronzeCounts input=${diagnostics.inputCount} output=${diagnostics.outputCount} duplicates=${diagnostics.duplicateCount}"
