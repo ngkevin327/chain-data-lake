@@ -25,5 +25,5 @@ object BlockSilverJob extends SparkJob {
   }
 
   def buildSilverFrame(spark: SparkSession, inputPath: String): DataFrame =
-    spark.range(0, 1).toDF("record_count")
+    spark.range(0, 1).coalesce(1).toDF("record_count")
 }
