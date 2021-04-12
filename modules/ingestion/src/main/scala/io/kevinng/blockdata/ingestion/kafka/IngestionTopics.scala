@@ -12,6 +12,18 @@ object IngestionTopics {
       transactionTopic = TopicNameBuilder.raw("ethereum", "transactions")
     )
 
+  def polygon: IngestionTopics =
+    IngestionTopics(
+      blockTopic = TopicNameBuilder.raw("polygon", "blocks"),
+      transactionTopic = TopicNameBuilder.raw("polygon", "transactions")
+    )
+
+  def bsc: IngestionTopics =
+    IngestionTopics(
+      blockTopic = TopicNameBuilder.raw("bsc", "blocks"),
+      transactionTopic = TopicNameBuilder.raw("bsc", "transactions")
+    )
+
   val ethereumBlockTopic: String = ethereum.blockTopic
   val ethereumTransactionTopic: String = ethereum.transactionTopic
 }
