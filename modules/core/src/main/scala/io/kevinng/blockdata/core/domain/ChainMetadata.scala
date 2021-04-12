@@ -15,4 +15,20 @@ object ChainMetadata {
       blockTimeSeconds = 13,
       partitionPrefix = "eth"
     )
+
+  val polygon: ChainMetadata =
+    ChainMetadata(
+      chain = Chain.Polygon,
+      displayName = "Polygon Mainnet",
+      blockTimeSeconds = 2,
+      partitionPrefix = "polygon"
+    )
+
+  val bsc: ChainMetadata =
+    ChainMetadata(
+      chain = Chain.Bsc,
+      displayName = "Binance Smart Chain",
+      blockTimeSeconds = 3,
+      partitionPrefix = "bsc"
+    )
 }
