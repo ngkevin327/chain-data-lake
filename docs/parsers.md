@@ -13,3 +13,4 @@ Parsers should remain independent from Kafka transport code.
 
 - ethereum blocks are the first parser implementation
 - transaction parsing will follow once the raw consumer path is in place
+- polygon blocks now reuse the same canonical raw envelope contract
