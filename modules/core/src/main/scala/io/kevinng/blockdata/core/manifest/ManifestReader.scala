@@ -26,4 +26,7 @@ object ManifestReader {
       owner = config.getString("owner")
     )
   }
+
+  def withChainOverlay(manifest: DatasetManifest, chain: String): (DatasetManifest, ChainManifestOverlay) =
+    manifest -> ChainManifestOverlayRegistry.forChain(chain)
 }
