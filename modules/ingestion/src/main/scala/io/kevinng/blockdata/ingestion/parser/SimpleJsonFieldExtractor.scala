@@ -14,6 +14,12 @@ object SimpleJsonFieldExtractor {
     }
   }
 
+  def normalizeHex(value: String): String = {
+    val trimmed = Option(value).getOrElse("").trim.toLowerCase
+    if (trimmed.isEmpty) ""
+    else if (trimmed.startsWith("0x")) trimmed else s"0x$trimmed"
+  }
+
   def numberValue(raw: String, field: String): String = {
     val token = "\"" + field + "\""
     val start = raw.indexOf(token)

@@ -8,7 +8,7 @@ object EthereumBlockParser extends RawEventParser {
 
   override def parse(raw: String, receivedTimestamp: String): RawEventEnvelope = {
     val blockNumber = SimpleJsonFieldExtractor.numberValue(raw, "number")
-    val hash = SimpleJsonFieldExtractor.stringValue(raw, "hash")
+    val hash = SimpleJsonFieldExtractor.normalizeHex(SimpleJsonFieldExtractor.stringValue(raw, "hash"))
     val parsedTimestamp = SimpleJsonFieldExtractor.stringValue(raw, "timestamp")
     val eventTimestamp = if (parsedTimestamp.nonEmpty) parsedTimestamp else receivedTimestamp
 

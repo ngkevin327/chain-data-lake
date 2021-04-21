@@ -8,7 +8,7 @@ object PolygonBlockParser extends RawEventParser {
 
   override def parse(raw: String, receivedTimestamp: String): RawEventEnvelope = {
     val blockNumber = SimpleJsonFieldExtractor.numberValue(raw, "number")
-    val hash = SimpleJsonFieldExtractor.stringValue(raw, "hash")
+    val hash = SimpleJsonFieldExtractor.normalizeHex(SimpleJsonFieldExtractor.stringValue(raw, "hash"))
     val eventTimestamp = {
       val parsed = SimpleJsonFieldExtractor.stringValue(raw, "timestamp")
       if (parsed.nonEmpty) parsed else receivedTimestamp
