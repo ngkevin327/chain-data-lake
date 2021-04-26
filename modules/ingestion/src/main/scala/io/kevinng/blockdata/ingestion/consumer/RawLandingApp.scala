@@ -4,7 +4,7 @@ import io.kevinng.blockdata.core.config.AppConfig
 import io.kevinng.blockdata.core.logging.{JobLogger, RunContext, StartupReporter}
 import io.kevinng.blockdata.ingestion.kafka.{ConsumerRecordAdapter, IngestionTopics}
 import io.kevinng.blockdata.ingestion.metrics.{IngestionMetrics, IngestionMetricsEmitter}
-import io.kevinng.blockdata.ingestion.parser.{EthereumBlockParser, EthereumTransactionParser}
+import io.kevinng.blockdata.ingestion.parser.{BscTransactionParser, EthereumBlockParser, EthereumTransactionParser}
 import io.kevinng.blockdata.ingestion.reporting.{IngestionRunSummary, IngestionRunSummaryWriter}
 import io.kevinng.blockdata.ingestion.sink.RawS3SinkWriter
 
@@ -27,6 +27,14 @@ object RawLandingApp {
         key = "ethereum:tx:0xtxhash01",
         value = """{"chain":"ethereum","dataset":"transactions","hash":"0xtxhash01","blockNumber":11700001,"timestamp":"2021-02-01T14:32:11Z"}""",
         timestamp = "2021-02-24T16:40:00Z"
+      )
+    )
+    val bscTransactionRecords = List(
+      ConsumerRecordAdapter(
+        topic = IngestionTopics.bsc.transactionTopic,
+        key = "bsc:tx:0xbsc01",
+        value = """{"chain":"bsc","dataset":"transactions","hash":"bsc01","blockNumber":7500001,"timestamp":"2021-04-26T13:20:00Z"}""",
+        timestamp = "2021-04-26T13:20:00Z"
       )
     )
 
@@ -57,6 +65,11 @@ object RawLandingApp {
     IngestionMetricsEmitter.emit(
       IngestionMetrics(txBatch.topic, txBatch.records.size, consumerLag = 0L),
       txContext
+    )
+    val bscBatch = RawEventConsumer(BscTransactionParser).consume(bscTransactionRecords)
+    IngestionMetricsEmitter.emit(
+      IngestionMetrics(bscBatch.topic, bscBatch.records.size, consumerLag = 0L),
+      RunContext("raw-landing", "bsc", "transactions", None, None)
     )
   }
 }
