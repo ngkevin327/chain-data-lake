@@ -8,6 +8,7 @@ final case class KafkaClientSettings(
   clientId: String,
   pollTimeoutMs: Int,
   maxBatchSize: Int,
+  maxConcurrentPartitions: Int,
   lingerMs: Int,
   compressionType: String
 )
@@ -20,6 +21,7 @@ object KafkaClientSettings {
       clientId = config.clientId,
       pollTimeoutMs = config.pollTimeoutMs,
       maxBatchSize = 500,
+      maxConcurrentPartitions = 8,
       lingerMs = 50,
       compressionType = "snappy"
     )
