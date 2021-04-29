@@ -20,6 +20,7 @@ object BronzeCompactionJob extends SparkJob {
   override def run(spark: SparkSession, args: JobArgs): Unit = {
     val config = AppConfig.load()
     val manifest = ManifestReader.load(args.dataset)
+    val (_, overlay) = ManifestReader.withChainOverlay(manifest, args.chain)
     val locator = S3PathLocator(config.storage, AwsSettings.fromConfig(config))
     val inputPath = DatasetPathBuilder.rawDatasetRoot(locator, args.chain, manifest.name)
     val outputPath = DatasetPathBuilder.bronzeDatasetRoot(locator, args.chain, manifest.name)
@@ -38,6 +39,7 @@ object BronzeCompactionJob extends SparkJob {
     )
     JobLogger.info(runContext(args), s"bronzePlan input=${plan.inputPath} output=${plan.outputPath}")
     JobLogger.info(runContext(args), s"bronzePartitions chain=${plan.chainPartition} ds=${plan.ingestionDatePartition}")
+    JobLogger.info(runContext(args), s"bronzeOverlay topicPrefix=${overlay.topicPrefix}")
     JobLogger.info(runContext(args), s"bronzeColumns=${BronzeTransformSupport.canonicalColumns.mkString(",")}")
     val glueReference = GlueRegistrar.register(
       GlueWritePlan(
