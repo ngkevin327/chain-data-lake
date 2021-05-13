@@ -5,7 +5,8 @@ final case class JobArgs(
   dataset: String,
   startDate: Option[String],
   endDate: Option[String],
-  partitionFilter: Option[String]
+  partitionFilter: Option[String],
+  datasetFilter: Option[String]
 )
 
 object JobArgs {
@@ -23,7 +24,8 @@ object JobArgs {
       dataset = pairs.getOrElse("dataset", "transactions"),
       startDate = pairs.get("start-date"),
       endDate = pairs.get("end-date"),
-      partitionFilter = pairs.get("partition-filter")
+      partitionFilter = pairs.get("partition-filter"),
+      datasetFilter = pairs.get("dataset-filter")
     )
 
     validate(parsed)
@@ -36,5 +38,6 @@ object JobArgs {
     require(args.startDate.forall(_.nonEmpty), "Empty start-date is not allowed")
     require(args.endDate.forall(_.nonEmpty), "Empty end-date is not allowed")
     require(args.partitionFilter.forall(_.nonEmpty), "Empty partition-filter is not allowed")
+    require(args.datasetFilter.forall(_.nonEmpty), "Empty dataset-filter is not allowed")
   }
 }
