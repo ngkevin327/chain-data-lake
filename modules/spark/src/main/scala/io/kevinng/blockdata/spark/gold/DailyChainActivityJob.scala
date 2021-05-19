@@ -17,7 +17,7 @@ object DailyChainActivityJob extends SparkJob {
   override def run(spark: SparkSession, args: JobArgs): Unit = {
     val config = AppConfig.load()
     val locator = S3PathLocator(config.storage, AwsSettings.fromConfig(config))
-    val outputPath = s"${locator.goldRoot}/dataset=daily_chain_activity"
+    val outputPath = s"${locator.goldRoot}/dataset=daily_chain_activity/chain=${args.chain}/ds=${args.startDate.getOrElse("1970-01-01")}"
     val frame = buildFrame(spark)
     JobLogger.info(runContext(args), s"dailyChainActivity output=$outputPath count=${frame.count()}")
   }
