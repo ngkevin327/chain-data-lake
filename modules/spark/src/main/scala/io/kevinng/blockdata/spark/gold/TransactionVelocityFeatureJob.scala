@@ -17,11 +17,29 @@ object TransactionVelocityFeatureJob extends SparkJob {
   override def run(spark: SparkSession, args: JobArgs): Unit = {
     val config = AppConfig.load()
     val locator = S3PathLocator(config.storage, AwsSettings.fromConfig(config))
-    val outputPath = s"${locator.goldRoot}/dataset=transaction_velocity_features/chain=${args.chain}/ds=${args.startDate.getOrElse("1970-01-01")}"
-    val frame = buildFrame(spark)
-    JobLogger.info(runContext(args), s"transactionVelocityFeatures output=$outputPath count=${frame.count()}")
+    val eventWindow = EventTimeBackfillWindow.fromJobArgs(args)
+    val ds = eventWindow.asOfEventDay
+    val outputPath =
+      s"${locator.goldRoot}/dataset=transaction_velocity_features/chain=${args.chain}/ds=$ds"
+    val frame = buildFrame(spark, eventWindow, args.chain)
+    JobLogger.info(
+      runContext(args),
+      s"transactionVelocityFeatures output=$outputPath count=${frame.count()} ${EventTimeBackfillWindow.describe(
+          eventWindow,
+          args.chain
+        )}"
+    )
   }
 
-  def buildFrame(spark: SparkSession): DataFrame =
-    spark.range(0, 1).toDF("record_count")
+  def buildFrame(
+      spark: SparkSession,
+      window: EventTimeBackfillWindow.Resolved,
+      chain: String
+  ): DataFrame = {
+    val asOf = EventTimeBackfillWindow.latestEventDayInFrame(spark, chain, window)
+    spark
+      .range(0, 1)
+      .toDF("record_count")
+      .withColumn("chain_event_ds", org.apache.spark.sql.functions.lit(asOf))
+  }
 }
