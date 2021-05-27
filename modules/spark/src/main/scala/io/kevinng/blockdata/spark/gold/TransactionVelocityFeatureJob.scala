@@ -17,14 +17,14 @@ object TransactionVelocityFeatureJob extends SparkJob {
   override def run(spark: SparkSession, args: JobArgs): Unit = {
     val config = AppConfig.load()
     val locator = S3PathLocator(config.storage, AwsSettings.fromConfig(config))
-    val eventWindow = EventTimeBackfillWindow.fromJobArgs(args)
+    val eventWindow = SharedGoldEventWindow.fromJobArgs(args)
     val ds = eventWindow.asOfEventDay
     val outputPath =
       s"${locator.goldRoot}/dataset=transaction_velocity_features/chain=${args.chain}/ds=$ds"
     val frame = buildFrame(spark, eventWindow, args.chain)
     JobLogger.info(
       runContext(args),
-      s"transactionVelocityFeatures output=$outputPath count=${frame.count()} ${EventTimeBackfillWindow.describe(
+      s"transactionVelocityFeatures output=$outputPath count=${frame.count()} ${SharedGoldEventWindow.describe(
           eventWindow,
           args.chain
         )}"
@@ -33,10 +33,10 @@ object TransactionVelocityFeatureJob extends SparkJob {
 
   def buildFrame(
       spark: SparkSession,
-      window: EventTimeBackfillWindow.Resolved,
+      window: SharedGoldEventWindow.Resolved,
       chain: String
   ): DataFrame = {
-    val asOf = EventTimeBackfillWindow.latestEventDayInFrame(spark, chain, window)
+    val asOf = SharedGoldEventWindow.latestEventDayInFrame(spark, chain, window)
     spark
       .range(0, 1)
       .toDF("record_count")

@@ -27,13 +27,13 @@ object WalletActivityAggregateJob extends SparkJob {
     ManifestValidator.validate(manifest)
     val _ = (manifest, config) // manifest drives future IO paths; placeholder for production wiring
     val locator = S3PathLocator(config.storage, AwsSettings.fromConfig(config))
-    val eventWindow = EventTimeBackfillWindow.fromJobArgs(args)
+    val eventWindow = SharedGoldEventWindow.fromJobArgs(args)
     val outputPath =
       s"${locator.goldRoot}/dataset=${GoldDatasetId.WalletActivity}/chain=${args.chain}/ds=${eventWindow.asOfEventDay}"
     val frame = buildFrame(spark, args, eventWindow)
     JobLogger.info(
       runContext(args),
-      s"walletActivityAggregate output=$outputPath rows=${frame.count()} ${EventTimeBackfillWindow
+      s"walletActivityAggregate output=$outputPath rows=${frame.count()} ${SharedGoldEventWindow
           .describe(eventWindow, args.chain)}"
     )
   }
@@ -41,7 +41,7 @@ object WalletActivityAggregateJob extends SparkJob {
   def buildFrame(
       spark: SparkSession,
       args: JobArgs,
-      window: EventTimeBackfillWindow.Resolved
+      window: SharedGoldEventWindow.Resolved
   ): DataFrame = {
     // Synthetic stand-in for silver `transactions` scan in tests and local dev
     val stub = spark
