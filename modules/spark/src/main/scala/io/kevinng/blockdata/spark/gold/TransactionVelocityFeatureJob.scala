@@ -37,9 +37,14 @@ object TransactionVelocityFeatureJob extends SparkJob {
       chain: String
   ): DataFrame = {
     val asOf = SharedGoldEventWindow.latestEventDayInFrame(spark, chain, window)
+    val n = {
+      val c = com.typesafe.config.ConfigFactory.load().getConfig("platform.gold")
+      c.getInt("feature-output-coalescence")
+    }
     spark
       .range(0, 1)
       .toDF("record_count")
       .withColumn("chain_event_ds", org.apache.spark.sql.functions.lit(asOf))
+      .coalesce(n)
   }
 }
