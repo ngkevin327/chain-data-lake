@@ -23,7 +23,9 @@ object ManifestReader {
       version = config.getInt("version"),
       chains = config.getStringList("chains").toArray.toList.map(_.toString),
       partitions = config.getStringList("partitions").toArray.toList.map(_.toString),
-      owner = config.getString("owner")
+      owner = config.getString("owner"),
+      generateGoldDdl = if (config.hasPath("generate-gold-ddl")) config.getBoolean("generate-gold-ddl")
+      else true
     )
   }
 

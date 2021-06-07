@@ -7,5 +7,6 @@ final case class DatasetManifest(
   version: Int,
   chains: List[String],
   partitions: List[String],
-  owner: String
+  owner: String,
+  generateGoldDdl: Boolean
 )
