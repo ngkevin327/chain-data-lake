@@ -49,7 +49,8 @@ object BronzeCompactionJob extends SparkJob {
           location = outputPath,
           partitionKeys = plan.partitions
         ),
-        enabled = true
+        enabled = true,
+        hasPartitionData = diagnostics.outputCount > 0L
       )
     )
     JobLogger.info(runContext(args), s"glueReference=${glueReference.getOrElse("skipped")}")

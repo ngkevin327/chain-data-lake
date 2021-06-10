@@ -12,5 +12,5 @@ object GlueRegistrar {
   }
 
   def register(plan: GlueWritePlan): Option[String] =
-    if (plan.enabled) Some(register(plan.definition)) else None
+    if (plan.enabled && plan.hasPartitionData) Some(register(plan.definition)) else None
 }
