@@ -5,4 +5,5 @@ object GoldDatasetId {
   val DailyChainActivity: String = "daily_chain_activity"
   val TransactionVelocityFeatures: String = "transaction_velocity_features"
   val WalletActivity: String = "wallet_activity"
+  val HourlyChainActivity: String = "hourly_chain_activity"
 }
