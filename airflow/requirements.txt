@@ -1,0 +1,2 @@
+# Pin at deploy time; repository lists baseline for local dag syntax checks
+apache-airflow>=2.1.0
