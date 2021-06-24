@@ -11,9 +11,9 @@ default_args = {
     "max_active_tis_per_dag": 8,
 }
 
-# Static window for initial wire-up; data_interval binding lands in 108.
-_START = "2021-06-20"
-_END = "2021-06-20"
+# Bind each schedule to the logical data interval (ds) for Spark job arguments.
+_START = "{{ ds }}"
+_END = "{{ next_ds }}"
 
 with DAG(
     dag_id="curated_bronze_silver",
