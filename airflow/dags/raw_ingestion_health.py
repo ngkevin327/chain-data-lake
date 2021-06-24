@@ -4,6 +4,8 @@ from datetime import datetime, timedelta
 from airflow import DAG
 from airflow.operators.bash import BashOperator
 
+from common.orchestration_metrics import emit_task_run
+
 default_args = {
     "owner": "data-platform",
     "retries": 1,
@@ -18,8 +20,9 @@ with DAG(
     default_args=default_args,
     tags=["ingestion", "health"],
 ) as raw_health:
+    log_line = emit_task_run("ingestion_lag_probe", "ready", {"dag": "raw_ingestion_health"})
     check_lag = BashOperator(
         task_id="ingestion_lag_probe",
-        bash_command='echo "checking kafka consumer lag and raw prefix freshness"',
+        bash_command=f"echo {log_line!r} && echo checking-kafka-lag",
     )
     check_lag
