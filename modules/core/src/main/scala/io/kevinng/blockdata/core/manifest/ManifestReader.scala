@@ -16,11 +16,15 @@ object ManifestReader {
 
   def parse(raw: String): DatasetManifest = {
     val config = ConfigFactory.parseString(raw).getConfig("dataset")
+    val ver = config.getInt("version")
     DatasetManifest(
       name = config.getString("name"),
       description = config.getString("description"),
       layer = config.getString("layer"),
-      version = config.getInt("version"),
+      version = ver,
+      schemaVersion =
+        if (config.hasPath("schema-version")) config.getString("schema-version")
+        else s"v$ver.0.0",
       chains = config.getStringList("chains").toArray.toList.map(_.toString),
       partitions = config.getStringList("partitions").toArray.toList.map(_.toString),
       owner = config.getString("owner"),

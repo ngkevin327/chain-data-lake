@@ -10,6 +10,7 @@ object SchemaSnapshotExportSpec {
       "d",
       "gold",
       2,
+      "2.0.0",
       List("ethereum"),
       List("ds"),
       "t",

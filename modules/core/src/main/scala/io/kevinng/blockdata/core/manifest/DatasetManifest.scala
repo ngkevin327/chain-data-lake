@@ -5,6 +5,8 @@ final case class DatasetManifest(
   description: String,
   layer: String,
   version: Int,
+  /** Explicit contract version for schema evolution, separate from marketing `version` integer. */
+  schemaVersion: String,
   chains: List[String],
   partitions: List[String],
   owner: String,

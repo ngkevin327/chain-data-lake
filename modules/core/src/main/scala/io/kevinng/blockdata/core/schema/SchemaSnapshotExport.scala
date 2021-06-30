@@ -25,7 +25,7 @@ object SchemaSnapshotExport {
       .mkString(",\n  ")
     s"""{
   |  "export_time": "${DateTimeFormatter.ISO_INSTANT.format(Instant.now())}",
-  |  "schema_version": "${manifest.version}.0.0",
+  |  "schema_version": "${manifest.schemaVersion}",
   |  "dataset": "${manifest.name}",
   |  "layer": "${manifest.layer}",
   |  "athena": {
