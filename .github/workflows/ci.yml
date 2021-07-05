@@ -19,3 +19,8 @@ jobs:
         uses: coursier/cache-action@v6
       - name: run tests
         run: sbt test
+      - name: schema diff (manifests)
+        run: |
+          echo "schema check: list dataset manifest resource keys"
+          find modules/core/src/main/resources/datasets -name "*.conf" -print
+          echo "if manifest schema-version or partition keys change, review SchemaCompatibilityChecker"
