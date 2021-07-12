@@ -35,4 +35,17 @@ object ManifestReader {
 
   def withChainOverlay(manifest: DatasetManifest, chain: String): (DatasetManifest, ChainManifestOverlay) =
     manifest -> ChainManifestOverlayRegistry.forChain(chain)
+
+  /** For first-time datasets there is no history file yet; returns `Nil` instead of failing. */
+  def loadSchemaHistoryLines(datasetName: String): List[String] = {
+    val p = s"schema-history/${datasetName}_history.log"
+    val res = Option(getClass.getClassLoader.getResource(p))
+    res
+      .map { url =>
+        val s = Source.fromURL(url, "UTF-8")
+        try s.getLines().toList
+        finally s.close()
+      }
+      .getOrElse(Nil)
+  }
 }
