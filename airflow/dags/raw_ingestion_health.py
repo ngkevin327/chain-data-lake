@@ -4,13 +4,11 @@ from datetime import datetime, timedelta
 from airflow import DAG
 from airflow.operators.bash import BashOperator
 
+from common.defaults import base_default_args, build_tags
 from common.orchestration_metrics import emit_task_run
 
-default_args = {
-    "owner": "data-platform",
-    "retries": 1,
-    "depends_on_past": False,
-}
+default_args = {**base_default_args(retries=1), "retries": 1}
+tags = build_tags("ingestion", "health", "kafka")
 
 with DAG(
     dag_id="raw_ingestion_health",
@@ -18,7 +16,7 @@ with DAG(
     catchup=False,
     schedule_interval=timedelta(hours=1),
     default_args=default_args,
-    tags=["ingestion", "health"],
+    tags=tags,
 ) as raw_health:
     log_line = emit_task_run("ingestion_lag_probe", "ready", {"dag": "raw_ingestion_health"})
     check_lag = BashOperator(
