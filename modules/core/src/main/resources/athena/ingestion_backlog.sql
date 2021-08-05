@@ -1,0 +1,106 @@
+-- Ingestion backlog and freshness dashboard (Athena) — prebuilt for ops / oncall
+-- See commit: add: create ingestion backlog dashboard query pack
+--
+-- 1) Approximate object counts under raw prefix by day (adjust bucket and layout)
+-- SELECT
+--   date,
+--   COUNT(*) AS object_count
+-- FROM "blockdata_ops"."s3_inventory_daily"
+-- WHERE prefix LIKE 'raw/%'
+-- GROUP BY 1
+-- ORDER BY 1 DESC
+-- LIMIT 30;
+--
+-- 2) High-level: compare run summary log lines (if ingested to a log table)
+-- with columns: run_id, chain, dataset, record_count, completed_at_utc
+--
+-- 3) Consumer lag proxy — requires Kafka lag table exported to Athena
+-- or CloudWatch metrics via Athena Federated Query (out of scope for v1)
+--
+-- Placeholder: synthetic example for documentation-only environments
+-- SELECT
+--  'ethereum' AS chain,
+--  'blocks' AS dataset,
+--  CAST(120 AS BIGINT) AS approx_lag_messages
+-- ;
+--
+-- 4) Dead letter rate per hour (if DLQ land on S3 as JSON and crawled)
+-- with dlq as (
+--   select
+--     date_format(from_iso8601_timestamp(ingest_ts), '%Y-%m-%d-%H') as hour,
+--     chain,
+--     count(*) as err
+--   from "blockdata_local".dead_letter_events
+--   where ingest_ts > current_timestamp - interval '7' day
+--   group by 1,2
+-- )
+-- select * from dlq order by 1 desc,2;
+--
+-- 5) Gold freshness: max(ds) in gold table vs expected schedule
+-- Example only — replace table and partition column names
+-- with g as (
+--   select
+--     chain,
+--     max(ds) as last_ds
+--   from "blockdata_local".daily_chain_activity
+--   group by 1
+-- )
+-- select
+--   chain,
+--   last_ds,
+--   date_diff('day', cast(last_ds as date), current_date) as lag_days
+-- from g
+-- order by lag_days desc;
+--
+-- 6) Bronze compaction duplicates diagnostic (if exported)
+-- with b as (
+--   select
+--     chain,
+--     ingestion_ds,
+--     max(duplicate_count) as dup
+--   from "blockdata_local".bronze_compaction_runs
+--   where run_ts > current_timestamp - interval '3' day
+--   group by 1,2
+-- )
+-- select * from b where dup > 0 order by dup desc limit 50;
+--
+-- 7) S3 throttling: CloudWatch to Athena (pseudo)
+-- This requires the metrics table to exist. Document expected columns:
+-- ts, servicelabel, 5xx_rate, throttling_rate
+--
+-- 8) Replay run audit — join with manifest log (if in Athena as external)
+-- with r as (
+--   select *
+--   from "blockdata_ops".backfill_manifest_lines
+--   where request_id like 'replay:%'
+--     and completed_at > current_timestamp - interval '14' day
+-- )
+-- select chain, dataset, count(*) as replays, max(completed_at) as last
+-- from r
+-- group by 1,2
+-- order by 3 desc;
+--
+-- 9) Null-rate snapshot table (if exported from quality reports) — placeholder
+-- with n as (select 1) select * from n where 1=0;
+--
+-- 10) Outlier chain skew — placeholder for large transfers dataset
+-- select 'polygon' as chain, '0x' || cast(hash(partition_key) as varchar) as part, 1e9 as est_rows
+-- from (values(1)) t(x)
+-- where 1=0
+-- ;
+-- End of example pack. Replace catalog.database names with your Glue database.
+-- ---------------------------------------------------------------------------
+-- Saved-search hints for oncall: pin queries 1,4,5 in the team's Athena workgroup.
+-- Cost note: add partition filters; avoid SELECT * on wide fact tables in prod.
+-- ---------------------------------------------------------------------------
+-- The SQL above is **commented** to avoid executing against a non-existent catalog
+-- in CI. Copy relevant blocks into the Athena console during incidents.
+-- ---------------------------------------------------------------------------
+-- For automated dashboards, convert these to scheduled saved queries in AWS; do not
+-- re-parse this file at runtime. Version this file in git to track analyst-facing
+-- query evolution alongside schema changes in manifests.
+-- ---------------------------------------------------------------------------
+-- Glossary: DLQ=dead letter queue, MSCK=metastore sync command (not shown here)
+-- ---------------------------------------------------------------------------
+-- Related docs: raw ingestion checklist, gold catalog, replay operations.
+-- End of file.
