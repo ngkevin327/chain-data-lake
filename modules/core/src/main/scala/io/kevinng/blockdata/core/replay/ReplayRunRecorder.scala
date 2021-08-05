@@ -84,4 +84,19 @@ object ReplayRunRecorder {
       StandardOpenOption.TRUNCATE_EXISTING
     )
   }
+
+  /** Merges automatic Glue repair context into a replay sidecar document for post-run ops. */
+  def appendAutoRepair(
+      runId: String,
+      table: String,
+      changedPrefixes: List[String]
+  ): String = {
+    val p = if (changedPrefixes.isEmpty) "[]" else changedPrefixes.sorted.map(s => s""""$s"""").mkString("[", ",", "]")
+    s"""{"runId":${jsonString(runId)},"autoRepair":{"table":${jsonString(table)},"prefixes":$p}}"""
+  }
+
+  private def jsonString(
+      s: String
+  ): String =
+    "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
 }
