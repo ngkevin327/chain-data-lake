@@ -12,6 +12,9 @@ object RawLandingApp {
   def main(args: Array[String]): Unit = {
     val config = AppConfig.load()
     StartupReporter.emit(config, "raw-landing")
+    ConsumerDrainMode.logState(
+      io.kevinng.blockdata.core.logging.RunContext("raw-landing", "system", "drain", None, None)
+    )
 
     val blockRecords = List(
       ConsumerRecordAdapter(
@@ -42,6 +45,10 @@ object RawLandingApp {
     val txBatch = RawEventConsumer(EthereumTransactionParser).consume(transactionRecords)
     val context = RunContext("raw-landing", "ethereum", "blocks", None, None)
     JobLogger.info(context, s"consumed=${batch.records.size}")
+    JobLogger.info(
+      context,
+      s"drainMode canPoll=${ConsumerDrainMode.canStartNewPoll} drain=${ConsumerDrainMode.isDrainRequested}"
+    )
     IngestionMetricsEmitter.emit(
       IngestionMetrics(batch.topic, batch.records.size, consumerLag = 0L),
       context
