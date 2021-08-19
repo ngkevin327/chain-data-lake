@@ -9,5 +9,10 @@ object IngestionMetricsEmitter {
       context,
       s"topic=${metrics.topic} batchSize=${metrics.batchSize} consumerLag=${metrics.consumerLag} checkpointAgeMs=${metrics.checkpointAgeMs}$cp"
     )
+    IngestionAutoscalingBridge.afterBatch(
+      context = context,
+      batchDurationMs = 150L,
+      approxLag = metrics.consumerLag
+    )
   }
 }
