@@ -26,6 +26,11 @@ object LateDataReconciliationJob extends SparkJob {
     val c = AppConfig.load()
     val loc = S3PathLocator(c.storage, AwsSettings.fromConfig(c))
     val asOf = args.startDate.getOrElse("1970-01-01")
+    val k = LateDataReportDedup.key(args.chain, asOf)
+    if (!LateDataReportDedup.firstTime(k)) {
+      JobLogger.info(runContext(args), s"lateDataReport skipDuplicate key=$k")
+      return
+    }
     val out = s"${loc.silverRoot}/_reports/late_data/chain=${args.chain}/ds=$asOf"
     val df = buildReport(spark, args, asOf)
     val n = df.count()
