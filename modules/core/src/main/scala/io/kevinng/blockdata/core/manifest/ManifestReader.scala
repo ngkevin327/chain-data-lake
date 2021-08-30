@@ -29,7 +29,12 @@ object ManifestReader {
       partitions = config.getStringList("partitions").toArray.toList.map(_.toString),
       owner = config.getString("owner"),
       generateGoldDdl = if (config.hasPath("generate-gold-ddl")) config.getBoolean("generate-gold-ddl")
-      else true
+      else true,
+      audienceTags = if (config.hasPath("audience-tags")) {
+        config.getStringList("audience-tags").toArray.toList.map(_.asInstanceOf[String])
+      } else {
+        List.empty
+      }
     )
   }
 

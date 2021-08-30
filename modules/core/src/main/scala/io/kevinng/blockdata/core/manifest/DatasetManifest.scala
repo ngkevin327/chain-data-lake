@@ -10,5 +10,6 @@ final case class DatasetManifest(
   chains: List[String],
   partitions: List[String],
   owner: String,
-  generateGoldDdl: Boolean
+  generateGoldDdl: Boolean,
+  audienceTags: List[String] = List.empty
 )
