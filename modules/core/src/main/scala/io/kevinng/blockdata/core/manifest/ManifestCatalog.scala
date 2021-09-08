@@ -1,7 +1,7 @@
 package io.kevinng.blockdata.core.manifest
 
 object ManifestCatalog {
-  private val datasets = List("transactions", "token_transfers")
+  private val datasets = List("transactions", "token_transfers", "wallet_activity", "wallet_summary")
 
   def availableDatasets: List[String] = datasets
 
