@@ -1,0 +1,22 @@
+-- Narrow discovery validation: partition-pruned checks only (cost-aware)
+-- Commit: tune: reduce athena scan cost in discovery validation queries
+--
+-- Replace database/table names with your Glue database.
+--
+-- Example: single-chain, single-day wallet summary scan (not full table history)
+-- SELECT chain, ds, COUNT(*) AS n
+-- FROM "blockdata_local"."wallet_summary_mart"
+-- WHERE chain = 'ethereum' AND ds = DATE '2021-08-20'
+-- GROUP BY 1, 2;
+--
+-- Example: verify catalog export freshness field matches max(ds) without scanning raw
+-- WITH g AS (
+--   SELECT chain, MAX(ds) AS last_ds
+--   FROM "blockdata_local"."wallet_summary_mart"
+--   WHERE chain IN ('ethereum')
+--   GROUP BY 1
+-- )
+-- SELECT * FROM g;
+--
+-- Cost note: always filter on chain and ds (or equivalent) when tables are large.
+-- End of narrow validation pack.
