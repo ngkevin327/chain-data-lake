@@ -1,0 +1,7 @@
+{
+  "model": "wallet_activity_v1",
+  "train": { "start_ds": "2021-06-01", "end_ds": "2021-06-20" },
+  "val": { "start_ds": "2021-06-21", "end_ds": "2021-06-25" },
+  "chain": "ethereum",
+  "dataset": "wallet_activity"
+}
