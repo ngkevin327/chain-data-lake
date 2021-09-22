@@ -1,0 +1,3 @@
+-- Curated domain samples (comment-only; copy into Athena console)
+-- See docs/curated-domain-query-examples.md for the human narrative.
+-- SELECT 1; -- placeholder for CI that does not execute against Glue
