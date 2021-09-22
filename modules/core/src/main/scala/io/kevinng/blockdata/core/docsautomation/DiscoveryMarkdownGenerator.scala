@@ -14,7 +14,8 @@ object DiscoveryMarkdownGenerator {
       usageNote: String = ""
   ): String = {
     val aud = m.audienceTags.mkString(", ")
-    val q = qualityFlags.map { case (k, v) => s"- $k: $v" }.mkString("\n")
+    val merged = if (qualityFlags.isEmpty) defaultDataQuality(m) else qualityFlags
+    val q = merged.map { case (k, v) => s"- $k: $v" }.mkString("\n")
     val u = if (usageNote.isEmpty) "_TBD by owner_" else usageNote
     s"""# ${m.name}
        |
@@ -48,4 +49,16 @@ object DiscoveryMarkdownGenerator {
       m: DatasetManifest
   ): String =
     if (m.layer == "gold") "GA" else "maturing"
+
+  def defaultDataQuality(
+      m: DatasetManifest
+  ): Map[String, String] =
+    Map(
+      "freshness" -> "see max(ds) in monitoring",
+      "null_rate" -> "see null-rate report",
+      "duplicates" -> "see compaction diagnostics"
+    ).++(
+      if (m.layer == "gold") Map("layer_policy" -> "stricter SLO")
+      else Map.empty
+    )
 }
