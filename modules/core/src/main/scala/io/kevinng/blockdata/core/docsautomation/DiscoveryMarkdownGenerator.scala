@@ -18,7 +18,7 @@ object DiscoveryMarkdownGenerator {
     val aud = m.audienceTags.mkString(", ")
     val merged = if (qualityFlags.isEmpty) defaultDataQuality(m) else qualityFlags
     val q = merged.map { case (k, v) => s"- $k: $v" }.mkString("\n")
-    val u = if (usageNote.isEmpty) "_TBD by owner_" else usageNote
+    val u = usageText(m, usageNote)
     loadCatalogTemplate() match {
       case Some(t) =>
         t.replace("{{name}}", m.name)
@@ -43,9 +43,9 @@ object DiscoveryMarkdownGenerator {
            |* **partitions:** ${m.partitions.mkString(", ")}
            |* **owner:** ${m.owner}
            |* **audience tags:** $aud
-           |* **readiness:** ${readiness(m)}
-           |
-           |## Data quality flags
+      |* **readiness:** ${readiness(m)}
+       |
+       |## Data quality flags
            |
            |$q
            |
@@ -88,4 +88,12 @@ object DiscoveryMarkdownGenerator {
       if (m.layer == "gold") Map("layer_policy" -> "stricter SLO")
       else Map.empty
     )
+
+  def usageText(
+      m: DatasetManifest,
+      usageNote: String
+  ): String = {
+    val n = if (usageNote.isEmpty) m.description.take(200) else usageNote
+    if (n.trim.isEmpty) "_TBD by owner_" else n
+  }
 }
