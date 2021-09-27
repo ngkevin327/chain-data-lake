@@ -2,6 +2,8 @@ package io.kevinng.blockdata.core.docsautomation
 
 import io.kevinng.blockdata.core.manifest.{DatasetManifest, ManifestCatalog}
 
+import scala.io.Source
+
 /**
   * Renders a human-oriented markdown page per dataset for static discovery.
   * Template file lives under `docs/catalog-generation/templates` after the docs
@@ -17,26 +19,51 @@ object DiscoveryMarkdownGenerator {
     val merged = if (qualityFlags.isEmpty) defaultDataQuality(m) else qualityFlags
     val q = merged.map { case (k, v) => s"- $k: $v" }.mkString("\n")
     val u = if (usageNote.isEmpty) "_TBD by owner_" else usageNote
-    s"""# ${m.name}
-       |
-       |${m.description}
-       |
-       |* **layer:** ${m.layer}
-       |* **schema version:** ${m.schemaVersion}
-       |* **chains:** ${m.chains.mkString(", ")}
-       |* **partitions:** ${m.partitions.mkString(", ")}
-       |* **owner:** ${m.owner}
-       |* **audience tags:** $aud
-       |* **readiness:** ${readiness(m)}
-       |
-       |## Data quality flags
-       |
-       |$q
-       |
-       |## Usage
-       |
-       |$u
-       |""".stripMargin
+    loadCatalogTemplate() match {
+      case Some(t) =>
+        t.replace("{{name}}", m.name)
+          .replace("{{description}}", m.description)
+          .replace("{{layer}}", m.layer)
+          .replace("{{schemaVersion}}", m.schemaVersion)
+          .replace("{{chains}}", m.chains.mkString(", "))
+          .replace("{{partitions}}", m.partitions.mkString(", "))
+          .replace("{{owner}}", m.owner)
+          .replace("{{audience}}", aud)
+          .replace("{{readinessLabel}}", readiness(m))
+          .replace("{{dataQuality}}", q)
+          .replace("{{usage}}", u)
+      case None =>
+        s"""# ${m.name}
+           |
+           |${m.description}
+           |
+           |* **layer:** ${m.layer}
+           |* **schema version:** ${m.schemaVersion}
+           |* **chains:** ${m.chains.mkString(", ")}
+           |* **partitions:** ${m.partitions.mkString(", ")}
+           |* **owner:** ${m.owner}
+           |* **audience tags:** $aud
+           |* **readiness:** ${readiness(m)}
+           |
+           |## Data quality flags
+           |
+           |$q
+           |
+           |## Usage
+           |
+           |$u
+           |""".stripMargin
+    }
+  }
+
+  def loadCatalogTemplate(): Option[String] = {
+    val p = "catalog-generation/dataset.md.tpl"
+    val u = Option(getClass.getClassLoader.getResource(p))
+    u.map { url =>
+      val s = Source.fromURL(url, "UTF-8")
+      try s.mkString
+      finally s.close()
+    }
   }
 
   def renderCatalog(): String =
