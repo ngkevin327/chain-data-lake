@@ -19,6 +19,7 @@ object DiscoveryMarkdownGenerator {
     val merged = if (qualityFlags.isEmpty) defaultDataQuality(m) else qualityFlags
     val q = merged.map { case (k, v) => s"- $k: $v" }.mkString("\n")
     val u = usageText(m, usageNote)
+    val rs = readinessScore(m)
     loadCatalogTemplate() match {
       case Some(t) =>
         t.replace("{{name}}", m.name)
@@ -30,6 +31,7 @@ object DiscoveryMarkdownGenerator {
           .replace("{{owner}}", m.owner)
           .replace("{{audience}}", aud)
           .replace("{{readinessLabel}}", readiness(m))
+          .replace("{{readinessScore}}", rs.toString)
           .replace("{{dataQuality}}", q)
           .replace("{{usage}}", u)
       case None =>
@@ -43,7 +45,7 @@ object DiscoveryMarkdownGenerator {
            |* **partitions:** ${m.partitions.mkString(", ")}
            |* **owner:** ${m.owner}
            |* **audience tags:** $aud
-      |* **readiness:** ${readiness(m)}
+      |* **readiness:** ${readiness(m)} (score ${readinessScore(m)})
        |
        |## Data quality flags
            |
@@ -96,4 +98,11 @@ object DiscoveryMarkdownGenerator {
     val n = if (usageNote.isEmpty) m.description.take(200) else usageNote
     if (n.trim.isEmpty) "_TBD by owner_" else n
   }
+
+  def readinessScore(
+      m: DatasetManifest
+  ): Int =
+    if (m.layer == "gold" && m.audienceTags.contains("analyst")) 80
+    else if (m.layer == "gold") 60
+    else 40
 }

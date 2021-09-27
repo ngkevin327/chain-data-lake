@@ -9,6 +9,7 @@
 * **owner:** {{owner}}
 * **audience tags:** {{audience}}
 * **readiness label:** {{readinessLabel}}
+* **readiness score:** {{readinessScore}}
 
 ## Data quality flags
 {{dataQuality}}
