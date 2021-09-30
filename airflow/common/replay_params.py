@@ -27,10 +27,12 @@ class TargetedReplayParams:
     def from_conf_json(raw: str) -> "TargetedReplayParams":
         p = json.loads(raw)
         subs = p.get("subdatasets") or []
+        s0, e0 = p["start_ds"], p["end_ds"]
+        s1, e1 = normalize_inclusive_replay_bounds(s0, e0)
         return TargetedReplayParams(
             chain=p["chain"],
-            start_ds=p["start_ds"],
-            end_ds=p["end_ds"],
+            start_ds=s1,
+            end_ds=e1,
             dataset_family=p["dataset_family"],
             subdatasets=tuple(subs),
             allow_cross_day=bool(p.get("allow_cross_day", True)),
@@ -57,6 +59,42 @@ class TargetedReplayParams:
 
 def _parse_d(s: str) -> date:
     return date.fromisoformat(s[0:10])
+
+
+def _last_day_of_month(d: date) -> date:
+    """Last calendar day in the same month as *d* (handles leap years)."""
+    nxt = d.replace(day=28) + timedelta(days=4)
+    first_next = nxt.replace(day=1)
+    return first_next - timedelta(days=1)
+
+
+def normalize_inclusive_replay_bounds(
+    start_ds: str, end_ds: str
+) -> Tuple[str, str]:
+    """
+    Coerce a mistaken *exclusive* month boundary into an *inclusive* end date.
+
+    If ``end_ds`` is the first day of a month, operators may intend that as a
+    Hive-style exclusive upper bound; fold to the prior calendar day when that
+    day still includes the full window starting at ``start_ds`` (avoids
+    spilling an extra day into the next month at month-end).
+    """
+    a = _parse_d(start_ds)
+    b = _parse_d(end_ds)
+    if b < a or b == a:
+        return (start_ds, end_ds)
+    if b.day == 1 and a < b:
+        prev = b - timedelta(days=1)
+        if a <= prev:
+            return (start_ds, prev.isoformat())
+    return (start_ds, end_ds)
+
+
+def calendar_month_inclusive_range(year: int, month: int) -> Tuple[str, str]:
+    """(first day, last day) of a calendar month as YYYY-MM-DD strings."""
+    first = date(year, month, 1)
+    last = _last_day_of_month(first)
+    return (first.isoformat(), last.isoformat())
 
 
 _CHAIN_RE = re.compile(r"^[a-z0-9-]{2,32}$")
