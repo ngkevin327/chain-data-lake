@@ -16,7 +16,7 @@ object TransactionSilverJob extends SparkJob {
     withSparkSession(spark => run(spark, parsed))
   }
 
-  override def run(spark: SparkSession, args: JobArgs): Unit = {
+  override   def run(spark: SparkSession, args: JobArgs): Unit = {
     val config = AppConfig.load()
     val manifest = ManifestReader.load(args.dataset)
     val locator = S3PathLocator(config.storage, AwsSettings.fromConfig(config))
@@ -28,6 +28,7 @@ object TransactionSilverJob extends SparkJob {
     JobLogger.info(runContext(args), s"silverCount=${frame.count()}")
   }
 
+  // Legacy bronze column aliases (v0.6) are fully dropped; see SilverTransformSupport.transactionColumns.
   def buildSilverFrame(spark: SparkSession, inputPath: String): DataFrame =
     {
       SilverAssertions.requireBusinessKeys("placeholder-tx", "ethereum")

@@ -24,6 +24,7 @@ object BlockSilverJob extends SparkJob {
     JobLogger.info(runContext(args), s"blockSilverCount=${frame.count()}")
   }
 
+  // Legacy block height / id aliases no longer read from silver transforms (single canonical name).
   def buildSilverFrame(spark: SparkSession, inputPath: String): DataFrame =
     spark.range(0, 1).coalesce(1).toDF("record_count")
 }

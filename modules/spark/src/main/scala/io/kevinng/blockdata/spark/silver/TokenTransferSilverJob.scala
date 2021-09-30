@@ -23,6 +23,7 @@ object TokenTransferSilverJob extends SparkJob {
     JobLogger.info(runContext(args), s"tokenTransferSilver input=$inputPath output=$outputPath count=${frame.count()}")
   }
 
+  // Token contract column alias "contract" removed; upstream bronze emits token_address.
   def buildFrame(spark: SparkSession, inputPath: String): DataFrame =
     spark.range(0, 1).toDF("record_count")
 }
