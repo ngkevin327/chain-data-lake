@@ -27,7 +27,11 @@ object ManifestReader {
         else s"v$ver.0.0",
       chains = config.getStringList("chains").toArray.toList.map(_.toString),
       partitions = config.getStringList("partitions").toArray.toList.map(_.toString),
-      owner = config.getString("owner"),
+      owner = if (config.hasPath("owner") && !config.getString("owner").trim.isEmpty) {
+        config.getString("owner")
+      } else {
+        "data-platform"
+      },
       generateGoldDdl = if (config.hasPath("generate-gold-ddl")) config.getBoolean("generate-gold-ddl")
       else true,
       audienceTags = if (config.hasPath("audience-tags")) {
