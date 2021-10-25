@@ -11,6 +11,7 @@ from airflow.operators.bash import BashOperator
 from airflow.operators.empty import EmptyOperator
 from airflow.utils.task_group import TaskGroup
 
+from common.replay_dag_id_guard import register_replay_dag_id
 from common.replay_params import TargetedReplayParams, to_airflow_conf, utc_now_rfc3339
 
 _DEFAULT_CONF: dict = {
@@ -71,7 +72,7 @@ default_args = {
 }
 
 with DAG(
-    dag_id="replay_targeted_chain_dataset_window",
+    dag_id=register_replay_dag_id("replay_targeted_chain_dataset_window"),
     description="Replay a bounded historical event window for one chain and dataset group",
     start_date=datetime(2021, 6, 1),
     end_date=datetime(2021, 7, 15),
